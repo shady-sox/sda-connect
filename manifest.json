@@ -1,0 +1,17 @@
+{
+"name": "SDA Connect",
+"short_name": "SDA Connect",
+"description": "Find and share upcoming Seventh-day Adventist church events.",
+"start_url": "./index.html",
+"display": "standalone",
+"background_color": "#f8faf8",
+"theme_color": "#1b5e20",
+"icons": [
+{
+"src": "icon.svg",
+"sizes": "any",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
