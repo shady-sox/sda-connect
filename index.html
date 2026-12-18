@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sda connect</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            sda: {
+              DEFAULT: '#1b5e20',
+              hover: '#2e7d32',
+              light: '#e8f5e9',
+              border: '#c8e6c9',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f8faf8;
+      background-image:
+        radial-gradient(ellipse 70% 55% at 10% 0%, rgba(27, 94, 32, 0.08) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 50% at 92% 18%, rgba(46, 125, 50, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 50% 95%, rgba(200, 230, 201, 0.14) 0%, transparent 65%);
+      background-attachment: fixed;
+      color: #111827;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* Apple-style frosted glass surface */
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.045),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .glass-btn-green {
+      background: rgba(27, 94, 32, 0.88);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 6px 20px rgba(27, 94, 32, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .glass-btn-green:hover {
+      background: rgba(46, 125, 50, 0.94);
+    }
+
+    .event-card {
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow:
+        0 6px 24px rgba(0, 0, 0, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .event-card:hover {
+      background: rgba(255, 255, 255, 0.65);
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transform: translateY(-1px);
+    }
+
+    /* Date square matching the "sda connect" header glass pill */
+    .glass-date-square {
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen text-gray-900">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 pt-3 sm:pt-4 pb-2 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-4">
+      <a
+        href="#"
+        class="glass-pill px-5 py-2.5 rounded-full text-lg sm:text-xl font-bold tracking-tight text-gray-900 lowercase leading-none hover:bg-white/75 transition"
+        style="border: 1.5px solid #1b5e20;"
+      >
+        sda connect
+      </a>
+
+      <button
+        id="openPostModalBtn"
+        type="button"
+        class="glass-btn-green inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full text-white text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Post Event</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+    <!-- Search & Filter Controls -->
+    <section class="mb-6 space-y-3" aria-label="Search and filter events">
+      <!-- Search Input -->
+      <div class="relative">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.25 5.25a7.5 7.5 0 0011.4 11.4z" />
+          </svg>
+        </div>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search church, event, or area (e.g. Orlando East, Soweto, Johannesburg)..."
+          class="glass-input w-full pl-11 pr-4 py-3 rounded-2xl text-sm text-gray-900 placeholder-gray-500 focus:outline-none transition"
+        />
+      </div>
+
+      <!-- Filter Buttons & Auto-location Line -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center gap-2" id="categoryChips">
+          <button type="button" data-category="All" class="cat-chip glass-btn-green px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer text-white">
+            All
+          </button>
+          <button type="button" data-category="Youth" class="cat-chip glass-pill px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer text-gray-800 hover:bg-white/80">
+            Youth
+          </button>
+        </div>
+
+        <p id="locationStatus" class="hidden text-xs text-gray-600 flex items-center gap-1.5">
+          <span id="locationText"></span>
+          <button id="clearLocationBtn" type="button" class="text-sda font-semibold hover:underline cursor-pointer">
+            Clear
+          </button>
+        </p>
+      </div>
+    </section>
+
+    <!-- Events Grid -->
+    <section aria-label="Upcoming events">
+      <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden glass-surface rounded-2xl p-10 text-center mt-4">
+        <h3 class="text-base font-semibold text-gray-900">No upcoming events found</h3>
+        <p class="text-sm text-gray-600 mt-1 max-w-sm mx-auto">
+          Try clearing your search or post a new event for your church.
+        </p>
+        <button
+          id="emptyResetBtn"
+          type="button"
+          class="glass-pill mt-4 px-4 py-2 rounded-full text-gray-800 text-xs font-semibold hover:bg-white/85 transition cursor-pointer"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Event Details Modal -->
+  <div id="detailsModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/25 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="glass-modal w-full max-w-lg rounded-3xl p-5 sm:p-6 relative max-h-[90vh] overflow-y-auto">
+      <button
+        type="button"
+        data-close-modal="detailsModal"
+        class="absolute top-4 right-4 p-1.5 rounded-full text-gray-500 hover:text-gray-900 hover:bg-white/70 transition cursor-pointer"
+        aria-label="Close modal"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div id="detailsContent" class="space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Post Event Modal -->
+  <div id="postModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/25 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
+    <div class="glass-modal w-full max-w-lg rounded-3xl p-5 sm:p-6 relative max-h-[90vh] overflow-y-auto">
+      <button
+        type="button"
+        data-close-modal="postModal"
+        class="absolute top-4 right-4 p-1.5 rounded-full text-gray-500 hover:text-gray-900 hover:bg-white/70 transition cursor-pointer"
+        aria-label="Close modal"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="mb-5 pr-8">
+        <h2 id="postModalTitle" class="text-lg font-bold text-gray-900">Post an Event</h2>
+        <p class="text-xs text-gray-600 mt-1">
+          Events are automatically removed the day after the event date.
+        </p>
+      </div>
+
+      <form id="postEventForm" class="space-y-3.5">
+        <div>
+          <label for="evtTitle" class="block text-xs font-medium text-gray-700 mb-1">Event Title *</label>
+          <input id="evtTitle" name="title" type="text" required placeholder="e.g. Youth Sabbath Celebration" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm text-gray-900 placeholder-gray-500 focus:outline-none transition" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="evtChurch" class="block text-xs font-medium text-gray-700 mb-1">Church Name *</label>
+            <input id="evtChurch" name="church" type="text" required placeholder="e.g. Orlando East SDA Church" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm text-gray-900 placeholder-gray-500 focus:outline-none transition" />
+          </div>
+          <div>
+            <label for="evtArea" class="block text-xs font-medium text-gray-700 mb-1">City / Area *</label>
+            <input id="evtArea" name="area" type="text" required placeholder="e.g. Orlando East, Soweto" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm text-gray-900 placeholder-gray-500 focus:outline-none transition" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label for="evtCategory" class="block text-xs font-medium text-gray-700 mb-1">Category *</label>
+            <select id="evtCategory" name="category" required class="glass-input w-full px-3 py-2.5 rounded-xl text-sm text-gray-900 focus:outline-none transition">
+              <option value="Youth">Youth</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+          <div>
+            <label for="evtDate" class="block text-xs font-medium text-gray-700 mb-1">Date *</label>
+            <input id="evtDate" name="event_date" type="date" required class="glass-input w-full px-3 py-2.5 rounded-xl text-sm text-gray-900 focus:outline-none transition" />
+          </div>
+          <div>
+            <label for="evtTime" class="block text-xs font-medium text-gray-700 mb-1">Time *</label>
+            <input id="evtTime" name="time" type="text" required placeholder="e.g. 09:00 – 16:00" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm text-gray-900 placeholder-gray-500 focus:outline-none transition" />
+          </div>
+        </div>
+
+        <div>
+          <label for="evtDescription" class="block text-xs font-medium text-gray-700 mb-1">Description *</label>
+          <textarea id="evtDescription" name="description" rows="3" required placeholder="Include key details like guest speakers, dress code, lunch arrangements, or directions..." class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm text-gray-900 placeholder-gray-500 focus:outline-none transition resize-none"></textarea>
+        </div>
+
+        <!-- Optional Event Poster / Flyer Upload -->
+        <div>
+          <label for="evtPoster" class="block text-xs font-medium text-gray-700 mb-1">Event Poster / Flyer (optional)</label>
+          <div id="posterDropzone" class="glass-surface rounded-2xl p-3 border border-dashed border-sda/30 transition">
+            <input id="evtPoster" name="poster" type="file" accept="image/*" class="hidden" />
+            <div id="posterEmptyState" class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-sda-light/80 text-sda flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-medium text-gray-800 truncate">Attach a poster or flyer</p>
+                  <p class="text-[11px] text-gray-500">Auto-compressed for fast loading</p>
+                </div>
+              </div>
+              <label
+                for="evtPoster"
+                class="glass-pill px-3.5 py-1.5 rounded-full text-xs font-semibold text-sda hover:bg-white/85 transition cursor-pointer shrink-0"
+              >
+                Choose Image
+              </label>
+            </div>
+
+            <!-- Live Preview Thumbnail -->
+            <div id="posterPreviewWrap" class="hidden flex items-center gap-3">
+              <img
+                id="posterPreviewImg"
+                src=""
+                alt="Poster preview"
+                class="w-16 h-16 rounded-xl object-cover border border-white/90 shadow-sm bg-gray-100 shrink-0"
+              />
+              <div class="min-w-0 flex-1">
+                <p id="posterFileName" class="text-xs font-medium text-gray-800 truncate">poster.jpg</p>
+                <p class="text-[11px] text-sda">Ready to publish</p>
+              </div>
+              <button
+                id="removePosterBtn"
+                type="button"
+                class="glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-red-600 hover:bg-red-50/80 transition cursor-pointer shrink-0"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p id="formError" class="hidden text-xs text-red-600"></p>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            data-close-modal="postModal"
+            class="glass-pill px-4 py-2 rounded-full text-gray-800 text-xs font-semibold hover:bg-white/85 transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="glass-btn-green px-5 py-2 rounded-full text-white text-xs font-semibold transition cursor-pointer"
+          >
+            Publish Event
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-lg bg-gray-900 text-white text-xs font-medium shadow-lg items-center gap-2">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-green-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage">Event posted!</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'sda_connect_events_v2';
+
+      /**
+       * Returns today's local date formatted as YYYY-MM-DD.
+       */
+      function getTodayISO() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      /**
+       * Sample events. Includes one past event (2026-12-05) intentionally
+       * to confirm the auto-expiry filter hides past events automatically.
+       */
+      const SEED_EVENTS = [
+        {
+          id: 'seed-expired-1',
+          title: 'Community Health Expo (Past Sample)',
+          church: 'Diepkloof SDA Church',
+          area: 'Diepkloof, Soweto',
+          category: 'General',
+          event_date: '2026-12-05',
+          time: '09:00 – 14:00',
+          description: 'Past event automatically hidden by the date filter.',
+        },
+        {
+          id: 'seed-1',
+          title: 'Year-End Praise & Worship Service',
+          church: 'Johannesburg Central SDA Church',
+          area: 'Johannesburg CBD, Gauteng',
+          category: 'General',
+          event_date: '2026-12-19',
+          time: '15:00 – 18:30',
+          description: 'Join choirs and worship groups from across Gauteng for an uplifting afternoon of hymns and gratitude to close out the year.',
+        },
+        {
+          id: 'seed-2',
+          title: 'Pathfinder Day Celebration',
+          church: 'Orlando East SDA Church',
+          area: 'Orlando East, Soweto',
+          category: 'Youth',
+          event_date: '2027-01-01',
+          time: '09:00 – 16:00',
+          description: 'A full-day Pathfinder celebration featuring marching drills, club honours showcase, uniform inspection, and fellowship lunch. Visitors and neighbouring clubs are welcome.',
+        },
+        {
+          id: 'seed-3',
+          title: 'Youth Sabbath & Career Connect',
+          church: 'Meadowlands SDA Church',
+          area: 'Meadowlands, Soweto',
+          category: 'Youth',
+          event_date: '2027-01-09',
+          time: '09:30 – 17:00',
+          description: 'Special AY Sabbath focused on purpose, mental health, and youth entrepreneurship. Bring a friend for interactive afternoon discussions and networking.',
+        },
+        {
+          id: 'seed-4',
+          title: 'Capital District Bible Conference',
+          church: 'Pretoria Central SDA Church',
+          area: 'Pretoria, Gauteng',
+          category: 'General',
+          event_date: '2027-01-16',
+          time: '09:00 – 17:00',
+          description: 'A full-day Bible study and fellowship programme welcoming members and visitors from Pretoria and surrounding areas.',
+        },
+        {
+          id: 'seed-5',
+          title: 'Back-to-School Supply Drive',
+          church: 'Dobsonville SDA Church',
+          area: 'Dobsonville, Soweto',
+          category: 'General',
+          event_date: '2027-01-23',
+          time: '10:00 – 14:00',
+          description: 'Community outreach donating stationery packs and school shoes to local learners ahead of the new term. Volunteers are encouraged to arrive by 09:30.',
+        },
+      ];
+
+      // State
+      let events = loadEvents();
+      let activeCategory = 'All';
+      let searchQuery = '';
+      let detectedLocation = null; // e.g. "Soweto" or "Johannesburg"
+      let detectedCityTerms = [];
+      let pendingPosterDataUrl = null; // Compressed base64 JPEG for new event
+
+      /**
+       * Load events from localStorage, falling back to SEED_EVENTS.
+       */
+      function loadEvents() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (err) {
+          console.warn('Could not read from localStorage:', err);
+        }
+        return [...SEED_EVENTS];
+      }
+
+      /**
+       * Persist events array to localStorage.
+       */
+      function saveEvents(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          console.warn('Could not save to localStorage:', err);
+        }
+      }
+
+      /**
+       * Safely escape HTML special characters.
+       */
+      function escapeHTML(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Format an ISO YYYY-MM-DD date string into card badge parts and readable label.
+       */
+      function formatDateParts(isoDate) {
+        const [y, m, d] = (isoDate || '').split('-').map(Number);
+        const dt = new Date(y, (m || 1) - 1, d || 1);
+        const monthShort = dt.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+        const day = String(dt.getDate()).padStart(2, '0');
+        const fullReadable = dt.toLocaleDateString('en-ZA', {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+        return { monthShort, day, fullReadable };
+      }
+
+      /**
+       * Show a temporary toast notification.
+       */
+      let toastTimer = null;
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2800);
+      }
+
+      /**
+       * Modal open / close helpers.
+       */
+      function openModal(modalEl) {
+        modalEl.classList.remove('hidden');
+        modalEl.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal(modalEl) {
+        modalEl.classList.add('hidden');
+        modalEl.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      /**
+       * Filter, sort (soonest first, boosting detected location), and render event cards.
+       */
+      function renderEvents() {
+        const today = getTodayISO();
+        const q = searchQuery.trim().toLowerCase();
+
+        const filtered = events
+          .filter((ev) => ev.event_date >= today)
+          .filter((ev) => activeCategory === 'All' || ev.category === activeCategory)
+          .filter((ev) => {
+            if (!q) return true;
+            const hay = `${ev.title} ${ev.church} ${ev.area} ${ev.description}`.toLowerCase();
+            return hay.includes(q);
+          })
+          .sort((a, b) => {
+            if (detectedCityTerms.length > 0) {
+              const aMatch = detectedCityTerms.some((t) => `${a.area} ${a.church}`.toLowerCase().includes(t));
+              const bMatch = detectedCityTerms.some((t) => `${b.area} ${b.church}`.toLowerCase().includes(t));
+              if (aMatch !== bMatch) return aMatch ? -1 : 1;
+            }
+            return a.event_date.localeCompare(b.event_date);
+          });
+
+        if (filtered.length === 0) {
+          eventsGrid.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        eventsGrid.innerHTML = filtered
+          .map((ev) => {
+            const { monthShort, day } = formatDateParts(ev.event_date);
+            const isToday = ev.event_date === today;
+            const todayBadge = isToday
+              ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sda-light text-sda border border-sda-border mb-1.5">Today</span>`
+              : '';
+
+            return `
+              <article
+                data-event-id="${escapeHTML(ev.id)}"
+                role="button"
+                tabindex="0"
+                class="event-card rounded-2xl p-4 flex items-start gap-4 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sda/40"
+              >
+                <div class="glass-date-square w-14 h-14 rounded-2xl flex flex-col items-center justify-center shrink-0">
+                  <span class="text-[10px] font-bold tracking-wider text-sda leading-none">${escapeHTML(monthShort)}</span>
+                  <span class="text-xl font-bold text-gray-900 leading-tight mt-0.5">${escapeHTML(day)}</span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  ${todayBadge}
+                  <h3 class="text-sm sm:text-base font-semibold text-gray-900 leading-snug truncate">
+                    ${escapeHTML(ev.title)}
+                  </h3>
+                  <p class="text-xs font-medium text-sda mt-0.5 truncate">
+                    ${escapeHTML(ev.church)}
+                  </p>
+                  <p class="text-xs text-gray-600 mt-1.5 truncate">
+                    ${escapeHTML(ev.area)} &middot; ${escapeHTML(ev.time)}
+                  </p>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      /**
+       * Attempt automatic browser geolocation + reverse geocoding to prioritize nearby events.
+       */
+      function detectUserLocation() {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            try {
+              const { latitude, longitude } = pos.coords;
+              const res = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+              );
+              if (!res.ok) return;
+              const data = await res.json();
+              const addr = data.address || {};
+              const label = addr.suburb || addr.city || addr.town || addr.state || '';
+              if (!label) return;
+              detectedLocation = label;
+              detectedCityTerms = [addr.suburb, addr.city, addr.town, addr.county]
+                .filter(Boolean)
+                .map((s) => s.toLowerCase());
+              locationText.textContent = `Showing events near ${detectedLocation} first`;
+              locationStatus.classList.remove('hidden');
+              renderEvents();
+            } catch (err) {
+              // Fail silently and keep default soonest-date sorting
+            }
+          },
+          () => {
+            // Permission denied or unavailable; fail silently
+          },
+          { timeout: 6000 }
+        );
+      }
+
+      // DOM elements
+      const eventsGrid = document.getElementById('eventsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const searchInput = document.getElementById('searchInput');
+      const locationStatus = document.getElementById('locationStatus');
+      const locationText = document.getElementById('locationText');
+      const clearLocationBtn = document.getElementById('clearLocationBtn');
+      const detailsModal = document.getElementById('detailsModal');
+      const detailsContent = document.getElementById('detailsContent');
+      const postModal = document.getElementById('postModal');
+      const postEventForm = document.getElementById('postEventForm');
+      const evtDateInput = document.getElementById('evtDate');
+      const evtPosterInput = document.getElementById('evtPoster');
+      const posterEmptyState = document.getElementById('posterEmptyState');
+      const posterPreviewWrap = document.getElementById('posterPreviewWrap');
+      const posterPreviewImg = document.getElementById('posterPreviewImg');
+      const posterFileName = document.getElementById('posterFileName');
+      const removePosterBtn = document.getElementById('removePosterBtn');
+      const formError = document.getElementById('formError');
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+
+      // Set minimum selectable date in the form to today
+      evtDateInput.min = getTodayISO();
+
+      /**
+       * Reset the optional poster upload field and preview state.
+       */
+      function resetPosterField() {
+        pendingPosterDataUrl = null;
+        evtPosterInput.value = '';
+        posterPreviewImg.src = '';
+        posterFileName.textContent = '';
+        posterPreviewWrap.classList.add('hidden');
+        posterEmptyState.classList.remove('hidden');
+      }
+
+      /**
+       * Compress/resize an uploaded image file via offscreen canvas
+       * (max width 900px, JPEG quality 0.78) to keep localStorage lightweight.
+       */
+      function compressPosterImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read the selected image.'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image file.'));
+            img.onload = () => {
+              const MAX_WIDTH = 900;
+              let width = img.naturalWidth || img.width;
+              let height = img.naturalHeight || img.height;
+
+              if (width > MAX_WIDTH) {
+                height = Math.round((height * MAX_WIDTH) / width);
+                width = MAX_WIDTH;
+              }
+
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+
+              resolve(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Handle poster file selection
+      evtPosterInput.addEventListener('change', async (e) => {
+        formError.classList.add('hidden');
+        const file = e.target.files && e.target.files[0];
+        if (!file) {
+          resetPosterField();
+          return;
+        }
+        if (!file.type.startsWith('image/')) {
+          formError.textContent = 'Please select a valid image file for the poster.';
+          formError.classList.remove('hidden');
+          resetPosterField();
+          return;
+        }
+        try {
+          const dataUrl = await compressPosterImage(file);
+          pendingPosterDataUrl = dataUrl;
+          posterPreviewImg.src = dataUrl;
+          posterFileName.textContent = file.name;
+          posterEmptyState.classList.add('hidden');
+          posterPreviewWrap.classList.remove('hidden');
+        } catch (err) {
+          formError.textContent = err.message || 'Could not process the selected image.';
+          formError.classList.remove('hidden');
+          resetPosterField();
+        }
+      });
+
+      // Remove selected poster
+      removePosterBtn.addEventListener('click', () => {
+        resetPosterField();
+      });
+
+      /**
+       * Open event details modal for a given event ID.
+       */
+      function openEventDetails(eventId) {
+        const ev = events.find((e) => e.id === eventId);
+        if (!ev) return;
+
+        const { fullReadable } = formatDateParts(ev.event_date);
+        const posterBlock = ev.posterUrl
+          ? `
+            <div class="pt-1 pr-6">
+              <div class="w-full rounded-[16px] overflow-hidden border border-gray-200/80 bg-gray-100/70">
+                <img
+                  src="${ev.posterUrl}"
+                  alt="Poster for ${escapeHTML(ev.title)}"
+                  class="w-full block"
+                  style="max-height: 360px; object-fit: contain; border-radius: 16px;"
+                />
+              </div>
+            </div>
+          `
+          : '';
+
+        detailsContent.innerHTML = `
+          ${posterBlock}
+
+          <div class="pr-8">
+            <h2 id="detailTitle" class="text-xl font-bold text-gray-900 leading-snug">
+              ${escapeHTML(ev.title)}
+            </h2>
+            <p class="text-sm font-medium text-sda mt-1">
+              ${escapeHTML(ev.church)}
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl glass-surface text-xs">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-lg bg-gray-50 border border-gray-200 text-xs">
+            <div class="flex items-start gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <div>
+                <div class="text-gray-500">Date</div>
+                <div class="text-gray-900 font-medium">${escapeHTML(fullReadable)}</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div>
+                <div class="text-gray-500">Time</div>
+                <div class="text-gray-900 font-medium">${escapeHTML(ev.time)}</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-2 sm:col-span-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <div>
+                <div class="text-gray-500">Location / Area</div>
+                <div class="text-gray-900 font-medium">${escapeHTML(ev.area)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">About this event</h3>
+            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line">
+              ${escapeHTML(ev.description)}
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-gray-200 flex items-center justify-between gap-3">
+            <span class="text-[11px] text-gray-500">Auto-expires after ${escapeHTML(ev.event_date)}</span>
+            <button
+              type="button"
+              id="shareEventBtn"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sda hover:bg-sda-hover text-white text-xs font-semibold transition cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+              </svg>
+              <span>Share / Copy Details</span>
+            </button>
+          </div>
+        `;
+
+        const shareBtn = document.getElementById('shareEventBtn');
+        shareBtn.addEventListener('click', () => {
+          const shareText = `${ev.title}\n${ev.church} (${ev.area})\nDate: ${fullReadable} | ${ev.time}\n\n${ev.description}\n\nsda connect`;
+          copyTextFallback(shareText);
+        });
+
+        openModal(detailsModal);
+      }
+
+      /**
+       * Reliable copy-to-clipboard using execCommand fallback.
+       */
+      function copyTextFallback(text) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Event details copied to clipboard!');
+        } catch (err) {
+          showToast('Could not copy automatically.');
+        }
+        document.body.removeChild(temp);
+      }
+
+      // Search input listener
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderEvents();
+      });
+
+      // Category chips listener (All / Youth)
+      document.querySelectorAll('.cat-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          activeCategory = chip.dataset.category;
+          document.querySelectorAll('.cat-chip').forEach((c) => {
+            const isSelected = c.dataset.category === activeCategory;
+            c.className = isSelected
+              ? 'cat-chip glass-btn-green px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer text-white'
+              : 'cat-chip glass-pill px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer text-gray-800 hover:bg-white/80';
+          });
+          renderEvents();
+        });
+      });
+
+      // Clear auto-detected location sorting
+      clearLocationBtn.addEventListener('click', () => {
+        detectedLocation = null;
+        detectedCityTerms = [];
+        locationStatus.classList.add('hidden');
+        renderEvents();
+      });
+
+      // Empty state reset button
+      document.getElementById('emptyResetBtn').addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        activeCategory = 'All';
+        document.querySelector('.cat-chip[data-category="All"]').click();
+      });
+
+      // Card click / keyboard delegation
+      eventsGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-event-id]');
+        if (card) openEventDetails(card.dataset.eventId);
+      });
+
+      eventsGrid.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const card = e.target.closest('[data-event-id]');
+          if (card) {
+            e.preventDefault();
+            openEventDetails(card.dataset.eventId);
+          }
+        }
+      });
+
+      // Open Post Modal
+      document.getElementById('openPostModalBtn').addEventListener('click', () => {
+        formError.classList.add('hidden');
+        evtDateInput.min = getTodayISO();
+        openModal(postModal);
+      });
+
+      // Close Modals via buttons or backdrop click
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-close-modal');
+          closeModal(document.getElementById(targetId));
+        });
+      });
+
+      [detailsModal, postModal].forEach((modal) => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(modal);
+        });
+      });
+
+      // Escape key closes modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!detailsModal.classList.contains('hidden')) closeModal(detailsModal);
+          if (!postModal.classList.contains('hidden')) closeModal(postModal);
+        }
+      });
+
+      // Post Event Form Submit
+      postEventForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        formError.classList.add('hidden');
+
+        const title = document.getElementById('evtTitle').value.trim();
+        const church = document.getElementById('evtChurch').value.trim();
+        const area = document.getElementById('evtArea').value.trim();
+        const category = document.getElementById('evtCategory').value;
+        const event_date = document.getElementById('evtDate').value;
+        const time = document.getElementById('evtTime').value.trim();
+        const description = document.getElementById('evtDescription').value.trim();
+
+        if (!title || !church || !area || !event_date || !time || !description) {
+          formError.textContent = 'Please fill in all required fields.';
+          formError.classList.remove('hidden');
+          return;
+        }
+
+        const today = getTodayISO();
+        if (event_date < today) {
+          formError.textContent = 'Event date cannot be in the past.';
+          formError.classList.remove('hidden');
+          return;
+        }
+
+        const newEvent = {
+          id: `evt-${Date.now()}`,
+          title,
+          church,
+          area,
+          category,
+          event_date,
+          time,
+          description,
+          posterUrl: pendingPosterDataUrl || '',
+        };
+
+        events.push(newEvent);
+        saveEvents(events);
+        postEventForm.reset();
+        resetPosterField();
+        closeModal(postModal);
+        renderEvents();
+        showToast('Event posted!');
+      });
+
+      // Initial render & auto-detect location
+      renderEvents();
+      detectUserLocation();
+    })();
+  </script>
+</body>
+</html>
