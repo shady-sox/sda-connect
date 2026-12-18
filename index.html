@@ -13,6 +13,8 @@
   />
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -352,6 +354,7 @@
             Cancel
           </button>
           <button
+            id="publishEventBtn"
             type="submit"
             class="glass-btn-green px-5 py-2 rounded-full text-white text-xs font-semibold transition cursor-pointer"
           >
@@ -374,7 +377,11 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'sda_connect_events_v2';
+      // Supabase Configuration (Public Publishable Key only)
+      const SUPABASE_URL = 'https://wlmnahbyhyaxrehxecti.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_BdPvTAkZShRZjekr-vowEw_vB2QR3T3';
+      const POSTER_BUCKET = 'event-posters';
+      const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
       /**
        * Returns today's local date formatted as YYYY-MM-DD.
@@ -387,105 +394,41 @@
         return `${year}-${month}-${day}`;
       }
 
-      /**
-       * Sample events. Includes one past event (2026-12-05) intentionally
-       * to confirm the auto-expiry filter hides past events automatically.
-       */
-      const SEED_EVENTS = [
-        {
-          id: 'seed-expired-1',
-          title: 'Community Health Expo (Past Sample)',
-          church: 'Diepkloof SDA Church',
-          area: 'Diepkloof, Soweto',
-          category: 'General',
-          event_date: '2026-12-05',
-          time: '09:00 – 14:00',
-          description: 'Past event automatically hidden by the date filter.',
-        },
-        {
-          id: 'seed-1',
-          title: 'Year-End Praise & Worship Service',
-          church: 'Johannesburg Central SDA Church',
-          area: 'Johannesburg CBD, Gauteng',
-          category: 'General',
-          event_date: '2026-12-19',
-          time: '15:00 – 18:30',
-          description: 'Join choirs and worship groups from across Gauteng for an uplifting afternoon of hymns and gratitude to close out the year.',
-        },
-        {
-          id: 'seed-2',
-          title: 'Pathfinder Day Celebration',
-          church: 'Orlando East SDA Church',
-          area: 'Orlando East, Soweto',
-          category: 'Youth',
-          event_date: '2027-01-01',
-          time: '09:00 – 16:00',
-          description: 'A full-day Pathfinder celebration featuring marching drills, club honours showcase, uniform inspection, and fellowship lunch. Visitors and neighbouring clubs are welcome.',
-        },
-        {
-          id: 'seed-3',
-          title: 'Youth Sabbath & Career Connect',
-          church: 'Meadowlands SDA Church',
-          area: 'Meadowlands, Soweto',
-          category: 'Youth',
-          event_date: '2027-01-09',
-          time: '09:30 – 17:00',
-          description: 'Special AY Sabbath focused on purpose, mental health, and youth entrepreneurship. Bring a friend for interactive afternoon discussions and networking.',
-        },
-        {
-          id: 'seed-4',
-          title: 'Capital District Bible Conference',
-          church: 'Pretoria Central SDA Church',
-          area: 'Pretoria, Gauteng',
-          category: 'General',
-          event_date: '2027-01-16',
-          time: '09:00 – 17:00',
-          description: 'A full-day Bible study and fellowship programme welcoming members and visitors from Pretoria and surrounding areas.',
-        },
-        {
-          id: 'seed-5',
-          title: 'Back-to-School Supply Drive',
-          church: 'Dobsonville SDA Church',
-          area: 'Dobsonville, Soweto',
-          category: 'General',
-          event_date: '2027-01-23',
-          time: '10:00 – 14:00',
-          description: 'Community outreach donating stationery packs and school shoes to local learners ahead of the new term. Volunteers are encouraged to arrive by 09:30.',
-        },
-      ];
-
       // State
-      let events = loadEvents();
+      let events = [];
+      let isLoadingEvents = true;
       let activeCategory = 'All';
       let searchQuery = '';
       let detectedLocation = null; // e.g. "Soweto" or "Johannesburg"
       let detectedCityTerms = [];
-      let pendingPosterDataUrl = null; // Compressed base64 JPEG for new event
+      let pendingPosterFile = null; // Actual compressed JPEG Blob/File for Supabase Storage
+      let pendingPosterDataUrl = null; // Local preview data URL
 
       /**
-       * Load events from localStorage, falling back to SEED_EVENTS.
+       * Fetch upcoming approved events from Supabase (auto-hides past events).
        */
-      function loadEvents() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return parsed;
-          }
-        } catch (err) {
-          console.warn('Could not read from localStorage:', err);
-        }
-        return [...SEED_EVENTS];
-      }
+      async function fetchEventsFromSupabase() {
+        isLoadingEvents = true;
+        renderEvents();
+        const today = getTodayISO();
 
-      /**
-       * Persist events array to localStorage.
-       */
-      function saveEvents(list) {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+          const { data, error } = await supabaseClient
+            .from('events')
+            .select('*')
+            .eq('status', 'approved')
+            .gte('event_date', today)
+            .order('event_date', { ascending: true });
+
+          if (error) throw error;
+          events = Array.isArray(data) ? data : [];
         } catch (err) {
-          console.warn('Could not save to localStorage:', err);
+          console.error('Error loading events from Supabase:', err);
+          showToast('Could not load events. Please refresh.');
+          events = [];
+        } finally {
+          isLoadingEvents = false;
+          renderEvents();
         }
       }
 
@@ -552,6 +495,16 @@
        * Filter, sort (soonest first, boosting detected location), and render event cards.
        */
       function renderEvents() {
+        if (isLoadingEvents) {
+          emptyState.classList.add('hidden');
+          eventsGrid.innerHTML = `
+            <div class="col-span-full text-center py-12 text-xs text-gray-500">
+              Loading upcoming events...
+            </div>
+          `;
+          return;
+        }
+
         const today = getTodayISO();
         const q = searchQuery.trim().toLowerCase();
 
@@ -662,6 +615,7 @@
       const detailsContent = document.getElementById('detailsContent');
       const postModal = document.getElementById('postModal');
       const postEventForm = document.getElementById('postEventForm');
+      const publishEventBtn = document.getElementById('publishEventBtn');
       const evtDateInput = document.getElementById('evtDate');
       const evtPosterInput = document.getElementById('evtPoster');
       const posterEmptyState = document.getElementById('posterEmptyState');
@@ -680,6 +634,7 @@
        * Reset the optional poster upload field and preview state.
        */
       function resetPosterField() {
+        pendingPosterFile = null;
         pendingPosterDataUrl = null;
         evtPosterInput.value = '';
         posterPreviewImg.src = '';
@@ -689,8 +644,23 @@
       }
 
       /**
+       * Convert a base64 data URL into a Blob for Supabase Storage upload.
+       */
+      function dataURLToBlob(dataUrl) {
+        const parts = dataUrl.split(',');
+        const mime = parts[0].match(/:(.*?);/)[1];
+        const bstr = atob(parts[1]);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        while (n--) {
+          u8arr[n] = bstr.charCodeAt(n);
+        }
+        return new Blob([u8arr], { type: mime });
+      }
+
+      /**
        * Compress/resize an uploaded image file via offscreen canvas
-       * (max width 900px, JPEG quality 0.78) to keep localStorage lightweight.
+       * (max width 900px, JPEG quality 0.78) for fast loading & uploads.
        */
       function compressPosterImage(file) {
         return new Promise((resolve, reject) => {
@@ -742,6 +712,7 @@
         try {
           const dataUrl = await compressPosterImage(file);
           pendingPosterDataUrl = dataUrl;
+          pendingPosterFile = dataURLToBlob(dataUrl);
           posterPreviewImg.src = dataUrl;
           posterFileName.textContent = file.name;
           posterEmptyState.classList.add('hidden');
@@ -766,12 +737,13 @@
         if (!ev) return;
 
         const { fullReadable } = formatDateParts(ev.event_date);
-        const posterBlock = ev.posterUrl
+        const posterUrl = ev.poster_url || ev.posterUrl || '';
+        const posterBlock = posterUrl
           ? `
             <div class="pt-1 pr-6">
               <div class="w-full rounded-[16px] overflow-hidden border border-gray-200/80 bg-gray-100/70">
                 <img
-                  src="${ev.posterUrl}"
+                  src="${escapeHTML(posterUrl)}"
                   alt="Poster for ${escapeHTML(ev.title)}"
                   class="w-full block"
                   style="max-height: 360px; object-fit: contain; border-radius: 16px;"
@@ -960,7 +932,7 @@
       });
 
       // Post Event Form Submit
-      postEventForm.addEventListener('submit', (e) => {
+      postEventForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         formError.classList.add('hidden');
 
@@ -985,29 +957,68 @@
           return;
         }
 
-        const newEvent = {
-          id: `evt-${Date.now()}`,
-          title,
-          church,
-          area,
-          category,
-          event_date,
-          time,
-          description,
-          posterUrl: pendingPosterDataUrl || '',
-        };
+        const originalBtnText = publishEventBtn.textContent;
+        publishEventBtn.disabled = true;
+        publishEventBtn.textContent = 'Publishing...';
 
-        events.push(newEvent);
-        saveEvents(events);
-        postEventForm.reset();
-        resetPosterField();
-        closeModal(postModal);
-        renderEvents();
-        showToast('Event posted!');
+        try {
+          let uploadedPosterUrl = '';
+
+          // Upload optional poster to Supabase Storage bucket
+          if (pendingPosterFile) {
+            const fileName = `poster-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+            const { error: uploadError } = await supabaseClient.storage
+              .from(POSTER_BUCKET)
+              .upload(fileName, pendingPosterFile, {
+                contentType: 'image/jpeg',
+                upsert: false,
+              });
+
+            if (uploadError) throw uploadError;
+
+            const { data: publicUrlData } = supabaseClient.storage
+              .from(POSTER_BUCKET)
+              .getPublicUrl(fileName);
+
+            uploadedPosterUrl = publicUrlData?.publicUrl || '';
+          }
+
+          // Insert event into Supabase (free mode: approved immediately)
+          const { error: insertError } = await supabaseClient
+            .from('events')
+            .insert([
+              {
+                title,
+                church,
+                area,
+                category,
+                event_date,
+                time,
+                description,
+                poster_url: uploadedPosterUrl,
+                status: 'approved',
+              },
+            ]);
+
+          if (insertError) throw insertError;
+
+          postEventForm.reset();
+          resetPosterField();
+          closeModal(postModal);
+          showToast('Event posted live!');
+          await fetchEventsFromSupabase();
+        } catch (err) {
+          console.error('Error publishing event:', err);
+          formError.textContent = err.message || 'Could not publish event. Please try again.';
+          formError.classList.remove('hidden');
+        } finally {
+          publishEventBtn.disabled = false;
+          publishEventBtn.textContent = originalBtnText;
+        }
       });
 
-      // Initial render & auto-detect location
-      renderEvents();
+      // Initial load from Supabase & auto-detect location
+      fetchEventsFromSupabase();
       detectUserLocation();
     })();
   </script>
