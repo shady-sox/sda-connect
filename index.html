@@ -535,10 +535,6 @@
         eventsGrid.innerHTML = filtered
           .map((ev) => {
             const { monthShort, day } = formatDateParts(ev.event_date);
-            const isToday = ev.event_date === today;
-            const todayBadge = isToday
-              ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sda-light text-sda border border-sda-border mb-1.5">Today</span>`
-              : '';
 
             return `
               <article
@@ -552,7 +548,6 @@
                   <span class="text-xl font-bold text-gray-900 leading-tight mt-0.5">${escapeHTML(day)}</span>
                 </div>
                 <div class="min-w-0 flex-1">
-                  ${todayBadge}
                   <h3 class="text-sm sm:text-base font-semibold text-gray-900 leading-snug truncate">
                     ${escapeHTML(ev.title)}
                   </h3>
